@@ -24,6 +24,44 @@ function myDebug(msg) {
     }
 }
 
+/**
+ * 把接口返回的 Unix 秒级时间戳格式化为本地时间。
+ * 字段缺失或非法时统一返回“发布时间未知”，避免出现 undefined / NaN / 1970。
+ *
+ * @param {number|string} rawPubdate - data.View.pubdate（Unix 秒）
+ * @returns {{text: string, iso: string, full: string, isUnknown: boolean}}
+ */
+function formatPublishDate(rawPubdate) {
+    const unknown = { text: '发布时间未知', iso: '', full: '', isUnknown: true };
+    const seconds = Number(rawPubdate);
+
+    if (!Number.isFinite(seconds) || seconds <= 0) {
+        return unknown;
+    }
+
+    const date = new Date(seconds * 1000);
+
+    // 1970 或明显不合理的时间同样按缺失处理（B 站 2009 年才上线）
+    if (Number.isNaN(date.getTime()) || date.getFullYear() < 2000) {
+        return unknown;
+    }
+
+    const pad = (value) => String(value).padStart(2, '0');
+    const year = date.getFullYear();
+    const month = pad(date.getMonth() + 1);
+    const day = pad(date.getDate());
+    const hours = pad(date.getHours());
+    const minutes = pad(date.getMinutes());
+    const secondsText = pad(date.getSeconds());
+
+    return {
+        text: `${year}-${month}-${day} ${hours}:${minutes}`,
+        iso: `${year}-${month}-${day}T${hours}:${minutes}:${secondsText}`,
+        full: `${year}-${month}-${day} ${hours}:${minutes}:${secondsText}`,
+        isUnknown: false
+    };
+}
+
 function getVideoTarget(target) {
     // 获取目标节点
     let maxDepth = 5; // 定义最大深度为5
@@ -100,7 +138,8 @@ async function callAPI(targetInfo) {
                     coinCount: videoInfo.data.View.stat.coin,//硬币数
                     favCount: videoInfo.data.View.stat.favorite,//收藏量
                     shareCount: videoInfo.data.View.stat.share,//分享量
-                    type: VIDEO_TYPE_MAP[`${videoInfo.data.View.tid}`]//视频类型
+                    type: VIDEO_TYPE_MAP[`${videoInfo.data.View.tid}`],//视频类型
+                    publishDate: formatPublishDate(videoInfo.data.View.pubdate)//发布日期（同一个接口，不额外请求）
                 }
                 return videoCardInfo;
             }
