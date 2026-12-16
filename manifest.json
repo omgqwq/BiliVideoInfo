@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
     "name": "B站视频信息",
-    "version": "1.0.3",
-    "description": "可以预览B站视频信息, 播放量、点赞、投币、收藏、转发、等。\n\n还可以将视频信息和链接通过`具体的视频页面`的`左侧边缘处`的`分享按钮`复制到剪切板，方便分享。",
+    "version": "1.1.0",
+    "description": "预览B站视频信息（播放、点赞、投币、收藏、转发等），支持深色模式与发布日期显示，可一键复制视频信息和链接分享。",
     "default_locale": "zh_CN",
     "action": {
         "default_popup": "./options/popup.html"

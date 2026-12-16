@@ -5,6 +5,7 @@ function getVideoCard(videoData) {
         <div id="card-title">
             <div id="type" ><span>#</span>${videoData.type}</div>
             <div id="title">${videoData.title}</div>
+            ${getPublishDateDiv(videoData.publishDate)}
             <div id="desc">${videoData.desc}</div>
         </div>
         <div id="card-content">
@@ -24,6 +25,19 @@ function getVideoCard(videoData) {
 </div>
     `
 }
+/**
+ * 获取发布日期的 div 元素
+ *
+ * @param {{text: string, iso: string, full: string, isUnknown: boolean}} publishDate - 格式化后的发布日期
+ * @returns {string} - div 元素的 HTML 字符串
+ */
+function getPublishDateDiv(publishDate) {
+    if (!publishDate || publishDate.isUnknown) {
+        return `<div id="publish-date">发布时间未知</div>`;
+    }
+    return `<div id="publish-date">发布于 <time datetime="${publishDate.iso}" title="${publishDate.full}">${publishDate.text}</time></div>`;
+}
+
 /**
  * 获取视频标签的div元素
  * 

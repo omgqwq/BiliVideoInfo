@@ -4,6 +4,7 @@ var titleObserver = null;
 
 class ShareButton {
     static shareText = ''
+    static popTimer = null;
     constructor() {
         this.getCount = 0;
 
@@ -33,8 +34,11 @@ class ShareButton {
     async update(data) {
         this.data = data;
         this.formatVideoData();
+        const publishDateText = this.data.publishDate && !this.data.publishDate.isUnknown
+            ? this.data.publishDate.text
+            : '发布时间未知';
         ShareButton.shareText =
-            `${this.data.title}\n类型：${this.data.type}\n简介：${this.data.desc}\n标签: ${this.getTagsText()}
+            `${this.data.title}\n类型：${this.data.type}\n发布日期：${publishDateText}\n简介：${this.data.desc}\n标签: ${this.getTagsText()}
 \n播放量：${this.data.viewCount}  硬币数：${this.data.coinCount}\n弹幕数：${this.data.danmakuCount}  收藏数：${this.data.favCount}\n点赞数：${this.data.likeCount}  分享量：${this.data.shareCount}
 \n分享链接：${this.data.url}`;
         await ShareButton.copyToClipboard();
@@ -81,22 +85,25 @@ class ShareButton {
     }
 
     static popUps(text, delay) {
-        const showPopup = () => {
-            pop.style.display = "flex";
-            setTimeout(() => {
-                pop.style.display = "none";
-            }, delay);
-        };
-
-        let pop = document.getElementById("biliSimple-share-button-pop");
+        let pop = document.getElementById("biliSimple-share-pop");
         if (!pop) {
             pop = document.createElement("div");
             pop.id = "biliSimple-share-pop";
-            pop.innerText = text;
             document.body.appendChild(pop);
         }
 
-        showPopup();
+        pop.innerText = text;
+        pop.style.display = "flex";
+
+        // 重新触发淡入动画，保证连续复制时提示仍然可见
+        pop.style.animation = "none";
+        void pop.offsetWidth;
+        pop.style.animation = "";
+
+        clearTimeout(ShareButton.popTimer);
+        ShareButton.popTimer = setTimeout(() => {
+            pop.style.display = "none";
+        }, delay);
     }
 }
 
